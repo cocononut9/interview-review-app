@@ -4,11 +4,27 @@
 
 ## 运行
 
+先复制环境变量模板：
+
 ```bash
-DEEPSEEK_API_KEY=你的DeepSeek密钥 node server.js
+cp .env.example .env
+```
+
+然后打开 `.env`，填入你的 DeepSeek key：
+
+```bash
+DEEPSEEK_API_KEY=你的DeepSeek密钥
+```
+
+启动服务：
+
+```bash
+node server.js
 ```
 
 打开 `http://127.0.0.1:4173`。
+
+`.env` 已加入 `.gitignore`，不会被提交到 GitHub。
 
 ## 使用方式
 
@@ -26,7 +42,7 @@ DEEPSEEK_API_KEY=你的DeepSeek密钥 node server.js
 DeepSeek key 不能直接用于语音转文字。如需从录音直接转文字，可以额外配置 OpenAI 转写密钥：
 
 ```bash
-OPENAI_API_KEY=你的OpenAI密钥 DEEPSEEK_API_KEY=你的DeepSeek密钥 node server.js
+OPENAI_API_KEY=你的OpenAI密钥
 ```
 
 ## GitHub 版本管理
