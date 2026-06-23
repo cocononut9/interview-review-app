@@ -338,6 +338,18 @@ textarea {
   line-height: 1.7;
 }
 
+.readonly-transcript {
+  color: #3f5150;
+  background:
+    linear-gradient(0deg, rgba(238, 244, 241, 0.54), rgba(238, 244, 241, 0.54)),
+    #fbfdfb;
+  cursor: default;
+}
+
+.readonly-transcript::placeholder {
+  color: #7a8d8a;
+}
+
 .question-board {
   padding-bottom: 8px;
 }
@@ -448,10 +460,22 @@ textarea {
 }
 
 .question-card textarea {
-  min-height: 150px;
-  margin-top: 14px;
+  min-height: 132px;
+  margin-top: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.question-card .polished-answer {
+  min-height: 170px;
+}
+
+.field-label {
+  display: block;
+  margin-top: 14px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .question-tools {

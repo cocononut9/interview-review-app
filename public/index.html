@@ -30,7 +30,7 @@
         <header class="topbar">
           <div>
             <p class="eyebrow">Interview Review Studio</p>
-            <h2 id="inputPageTitle">输入和校正面试逐字稿</h2>
+            <h2 id="inputPageTitle">保存和查看面试逐字稿</h2>
           </div>
           <div class="actions">
             <button id="demoBtn" class="ghost-btn" type="button">载入示例</button>
@@ -41,7 +41,7 @@
         <section class="panel upload-panel">
           <div>
             <h3>上传录音</h3>
-            <p>配置转写密钥后可直接从录音生成原稿，也可以手动粘贴。</p>
+            <p>配置转写密钥后可直接从录音生成原稿，整篇记录只用于保存查看。</p>
           </div>
           <label class="drop-zone" for="audioFile">
             <input id="audioFile" type="file" accept="audio/*,video/*" />
@@ -60,21 +60,21 @@
             <div class="panel-heading">
               <div>
                 <h3>原稿</h3>
-                <p>保留录音转写或手动粘贴的原始内容</p>
+                <p>保留录音转写得到的原始内容，不在整篇层面修改</p>
               </div>
             </div>
-            <textarea id="rawTranscript" spellcheck="false" placeholder="把录音转写后的原始文字放在这里。"></textarea>
+            <textarea id="rawTranscript" class="readonly-transcript" spellcheck="false" readonly placeholder="上传录音或载入示例后，原稿会保存在这里。"></textarea>
           </article>
 
           <article class="panel editor-panel">
             <div class="panel-heading">
               <div>
                 <h3>修正后逐字稿</h3>
-                <p>你可以自动生成初稿，也可以自行输入和改正</p>
+                <p>系统从原稿生成的整篇修正版，只用于查看和题目识别</p>
               </div>
               <button id="cleanBtn" class="secondary-btn" type="button">从原稿生成修正版</button>
             </div>
-            <textarea id="cleanTranscript" spellcheck="false" placeholder="在这里输入你校正后的逐字稿。生成题目记录时会优先使用这份内容。"></textarea>
+            <textarea id="cleanTranscript" class="readonly-transcript" spellcheck="false" readonly placeholder="点击“从原稿生成修正版”后会显示在这里。单题逐字稿请到题目记录页修改。"></textarea>
           </article>
         </section>
       </section>

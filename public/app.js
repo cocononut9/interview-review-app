@@ -227,8 +227,10 @@ function render() {
             <span class="badge">Q${item.index}</span>
             <h4>${escapeHtml(item.question)}</h4>
           </div>
-          <p class="answer-preview">${escapeHtml(item.answer || "还没有识别到回答内容，可以直接在下方整理。")}</p>
-          <textarea aria-label="整理后的回答稿">${escapeHtml(item.polished)}</textarea>
+          <label class="field-label" for="transcript-${item.id}">该题逐字稿片段</label>
+          <textarea id="transcript-${item.id}" class="question-transcript" aria-label="该题逐字稿片段">${escapeHtml(item.answer || "还没有识别到回答内容，可以直接在这里补充。")}</textarea>
+          <label class="field-label" for="polished-${item.id}">整理后的回答稿</label>
+          <textarea id="polished-${item.id}" class="polished-answer" aria-label="整理后的回答稿">${escapeHtml(item.polished)}</textarea>
           <div class="question-tools">
             <button class="mini-btn" data-action="rescore" type="button">重新评分</button>
             <button class="mini-btn" data-action="tighten" type="button">整理成更清晰版本</button>
@@ -291,11 +293,16 @@ async function transcribeSelectedFile() {
 function exportMarkdown() {
   const lines = ["# 面试复盘", ""];
   state.questions.forEach((item) => {
-    const card = document.querySelector(`[data-id="${item.id}"] textarea`);
-    const polished = card?.value || item.polished;
+    const card = document.querySelector(`[data-id="${item.id}"]`);
+    const transcript = card?.querySelector(".question-transcript")?.value || item.answer;
+    const polished = card?.querySelector(".polished-answer")?.value || item.polished;
     lines.push(`## Q${item.index}. ${item.question}`);
     lines.push("");
     lines.push(`评分：${item.score}/100`);
+    lines.push("");
+    lines.push("该题逐字稿：");
+    lines.push("");
+    lines.push(transcript);
     lines.push("");
     lines.push(`风险：${item.risks[0]}`);
     lines.push("");
@@ -361,15 +368,25 @@ els.list.addEventListener("click", (event) => {
   const item = state.questions.find((question) => question.id === card.dataset.id);
   if (!item) return;
 
-  const textarea = card.querySelector("textarea");
+  const transcriptTextarea = card.querySelector(".question-transcript");
+  const polishedTextarea = card.querySelector(".polished-answer");
+  const transcript = transcriptTextarea.value.trim();
+  const polished = polishedTextarea.value.trim();
+
   if (button.dataset.action === "rescore") {
-    const analysis = analyzeAnswer(item.question, textarea.value);
-    Object.assign(item, analysis, { polished: textarea.value });
+    const analysis = analyzeAnswer(item.question, transcript || polished);
+    Object.assign(item, analysis, {
+      answer: transcript,
+      polished,
+    });
   }
   if (button.dataset.action === "tighten") {
-    textarea.value = makeRewrite(item.question, textarea.value);
-    item.polished = textarea.value;
-    Object.assign(item, analyzeAnswer(item.question, textarea.value));
+    const rewritten = makeRewrite(item.question, transcript || polished);
+    polishedTextarea.value = rewritten;
+    Object.assign(item, analyzeAnswer(item.question, transcript || rewritten), {
+      answer: transcript,
+      polished: rewritten,
+    });
   }
   render();
 });
