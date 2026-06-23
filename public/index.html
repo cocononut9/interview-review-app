@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>面试复盘工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 48 48">
+            <path d="M24 5 42 15.4v17.2L24 43 6 32.6V15.4L24 5Z" fill="#145c63" />
+            <path d="M16 18h16M16 24h12M16 30h16" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h1>面试复盘</h1>
+            <p>先整理逐字稿，再生成可练习的面试题目记录</p>
+          </div>
+        </div>
+
+        <nav class="page-tabs" aria-label="页面切换">
+          <button class="page-tab active" data-page="input" type="button">输入记录</button>
+          <button class="page-tab" data-page="questions" type="button">面试题目记录</button>
+        </nav>
+      </header>
+
+      <section id="inputPage" class="page active" aria-labelledby="inputPageTitle">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Interview Review Studio</p>
+            <h2 id="inputPageTitle">输入和校正面试逐字稿</h2>
+          </div>
+          <div class="actions">
+            <button id="demoBtn" class="ghost-btn" type="button">载入示例</button>
+            <button id="extractBtn" class="primary-btn compact" type="button">生成题目记录</button>
+          </div>
+        </header>
+
+        <section class="panel upload-panel">
+          <div>
+            <h3>上传录音</h3>
+            <p>配置转写密钥后可直接从录音生成原稿，也可以手动粘贴。</p>
+          </div>
+          <label class="drop-zone" for="audioFile">
+            <input id="audioFile" type="file" accept="audio/*,video/*" />
+            <span class="drop-icon">↑</span>
+            <strong>选择面试录音</strong>
+            <small id="fileMeta">支持 m4a、mp3、wav、webm 等常见格式</small>
+          </label>
+          <div>
+            <button id="transcribeBtn" class="primary-btn" type="button">开始转文字</button>
+            <p id="uploadStatus" class="status-text" role="status"></p>
+          </div>
+        </section>
+
+        <section class="transcript-grid">
+          <article class="panel editor-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>原稿</h3>
+                <p>保留录音转写或手动粘贴的原始内容</p>
+              </div>
+            </div>
+            <textarea id="rawTranscript" spellcheck="false" placeholder="把录音转写后的原始文字放在这里。"></textarea>
+          </article>
+
+          <article class="panel editor-panel">
+            <div class="panel-heading">
+              <div>
+                <h3>修正后逐字稿</h3>
+                <p>你可以自动生成初稿，也可以自行输入和改正</p>
+              </div>
+              <button id="cleanBtn" class="secondary-btn" type="button">从原稿生成修正版</button>
+            </div>
+            <textarea id="cleanTranscript" spellcheck="false" placeholder="在这里输入你校正后的逐字稿。生成题目记录时会优先使用这份内容。"></textarea>
+          </article>
+        </section>
+      </section>
+
+      <section id="questionsPage" class="page" aria-labelledby="questionsPageTitle">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Question Review</p>
+            <h2 id="questionsPageTitle">生成的面试题目记录</h2>
+          </div>
+          <div class="actions">
+            <button id="backToInputBtn" class="ghost-btn" type="button">回到输入记录</button>
+            <button id="exportBtn" class="secondary-btn" type="button">导出 Markdown</button>
+          </div>
+        </header>
+
+        <section class="panel stats-panel" aria-label="复盘概览">
+          <div>
+            <span id="questionCount">0</span>
+            <small>识别问题</small>
+          </div>
+          <div>
+            <span id="avgScore">-</span>
+            <small>平均分</small>
+          </div>
+          <div>
+            <span id="weakCount">0</span>
+            <small>待强化</small>
+          </div>
+        </section>
+
+        <section class="question-board">
+          <div class="section-title">
+            <div>
+              <h3>题目复盘</h3>
+              <p>每道题都有评分、问题分析和可继续打磨的回答稿</p>
+            </div>
+            <div class="filter-tabs" role="tablist" aria-label="题目筛选">
+              <button class="tab active" data-filter="all" type="button">全部</button>
+              <button class="tab" data-filter="weak" type="button">待强化</button>
+              <button class="tab" data-filter="strong" type="button">表现好</button>
+            </div>
+          </div>
+          <div id="questionList" class="question-list">
+            <div class="empty-state">
+              <strong>还没有题目</strong>
+              <span>先到“输入记录”填写逐字稿，再生成题目记录。</span>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
