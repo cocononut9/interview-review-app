@@ -40,8 +40,20 @@
 
         <section class="panel upload-panel">
           <div>
-            <h3>上传录音</h3>
-            <p>配置转写密钥后可直接从录音生成原稿，整篇记录只用于保存查看。</p>
+            <h3>导入逐字稿</h3>
+            <p>可以先用外部工具把录音转成文字，再粘贴保存。保存后的整篇记录只用于查看。</p>
+          </div>
+          <div class="import-box">
+            <label class="field-label" for="externalTranscript">外部转写稿</label>
+            <textarea id="externalTranscript" spellcheck="false" placeholder="把其他工具生成的转写稿粘贴到这里，然后保存为原稿。"></textarea>
+            <button id="importTranscriptBtn" class="primary-btn" type="button">保存为原稿</button>
+          </div>
+        </section>
+
+        <section class="panel upload-panel">
+          <div>
+            <h3>可选：上传录音</h3>
+            <p>如果配置了 OpenAI 转写密钥，也可以直接从录音生成原稿。</p>
           </div>
           <label class="drop-zone" for="audioFile">
             <input id="audioFile" type="file" accept="audio/*,video/*" />

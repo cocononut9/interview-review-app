@@ -1,6 +1,8 @@
 const els = {
   file: document.querySelector("#audioFile"),
   fileMeta: document.querySelector("#fileMeta"),
+  externalTranscript: document.querySelector("#externalTranscript"),
+  importTranscriptBtn: document.querySelector("#importTranscriptBtn"),
   transcribeBtn: document.querySelector("#transcribeBtn"),
   uploadStatus: document.querySelector("#uploadStatus"),
   raw: document.querySelector("#rawTranscript"),
@@ -169,16 +171,9 @@ function makeRewrite(question, answer) {
   return `我的回答可以从三个层次展开。第一，背景是：${compact || "这里补充当时的项目或业务场景"}。第二，我的关键动作是：把问题拆清楚，说明我负责了哪些决策、推进了哪些协作。第三，结果是：补充一个可量化结果或明确影响。针对“${question}”，我会把重点放在具体场景、个人贡献和复盘收获上。`;
 }
 
-function extractQuestions() {
-  const source = els.clean.value.trim() || cleanTranscript(els.raw.value);
-  els.clean.value = source;
-  if (!source) {
-    setStatus("请先输入原稿或修正后逐字稿。", "bad");
-    switchPage("input");
-    return;
-  }
+function buildLocalQuestions(source) {
   const blocks = splitQuestions(source);
-  state.questions = blocks.map((block, index) => {
+  return blocks.map((block, index) => {
     const analysis = analyzeAnswer(block.question, block.answer);
     return {
       id: crypto.randomUUID(),
@@ -189,6 +184,64 @@ function extractQuestions() {
       ...analysis,
     };
   });
+}
+
+function normalizeRemoteQuestions(questions) {
+  return questions.map((item, index) => {
+    const answer = item.answer || "";
+    return {
+      id: crypto.randomUUID(),
+      index: index + 1,
+      question: item.question || `问题 ${index + 1}`,
+      answer,
+      score: Number(item.score || 60),
+      strengths: item.strengths?.length ? item.strengths : ["回答覆盖了题目核心。"],
+      risks: item.risks?.length ? item.risks : ["可以继续补充细节和结果。"],
+      suggestions: item.suggestions?.length ? item.suggestions : ["建议按背景、行动、结果重新整理。"],
+      polished: item.polished || makeRewrite(item.question || `问题 ${index + 1}`, answer),
+    };
+  });
+}
+
+async function analyzeWithDeepSeek(source) {
+  const response = await fetch("/api/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ transcript: source }),
+  });
+  return response.json();
+}
+
+async function extractQuestions() {
+  const source = els.clean.value.trim() || cleanTranscript(els.raw.value);
+  els.clean.value = source;
+  if (!source) {
+    setStatus("请先导入逐字稿，或上传录音生成原稿。", "bad");
+    switchPage("input");
+    return;
+  }
+
+  els.extractBtn.disabled = true;
+  els.extractBtn.textContent = "生成中...";
+  setStatus("正在生成题目记录。");
+
+  try {
+    const payload = await analyzeWithDeepSeek(source);
+    if (payload.ok) {
+      state.questions = normalizeRemoteQuestions(payload.questions);
+      setStatus("DeepSeek 已生成题目记录。", "good");
+    } else {
+      state.questions = buildLocalQuestions(source);
+      setStatus(payload.message || "已回退到本地基础规则。", payload.needsKey ? "neutral" : "bad");
+    }
+  } catch (error) {
+    state.questions = buildLocalQuestions(source);
+    setStatus(`DeepSeek 暂不可用，已回退到本地基础规则：${error.message}`, "bad");
+  } finally {
+    els.extractBtn.disabled = false;
+    els.extractBtn.textContent = "生成题目记录";
+  }
+
   render();
   switchPage("questions");
 }
@@ -330,6 +383,18 @@ els.file.addEventListener("change", () => {
 });
 
 els.transcribeBtn.addEventListener("click", transcribeSelectedFile);
+
+els.importTranscriptBtn.addEventListener("click", () => {
+  const transcript = els.externalTranscript.value.trim();
+  if (!transcript) {
+    setStatus("请先粘贴外部转写稿。", "bad");
+    return;
+  }
+  els.raw.value = transcript;
+  els.clean.value = cleanTranscript(transcript);
+  els.externalTranscript.value = "";
+  setStatus("已保存为原稿，并生成修正后逐字稿用于题目识别。", "good");
+});
 
 els.cleanBtn.addEventListener("click", () => {
   els.clean.value = cleanTranscript(els.raw.value);

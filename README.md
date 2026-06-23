@@ -5,17 +5,28 @@
 ## 运行
 
 ```bash
-node server.js
+DEEPSEEK_API_KEY=你的DeepSeek密钥 node server.js
 ```
 
 打开 `http://127.0.0.1:4173`。
 
-## 转写配置
+## 使用方式
 
-如需从录音直接转文字，启动前设置 `OPENAI_API_KEY`。整篇原稿和整篇修正后逐字稿只用于保存查看；可编辑内容集中在每道题的逐字稿片段和回答稿中。
+推荐流程：
+
+1. 用外部工具把录音转成文字。
+2. 在“输入记录”页粘贴外部转写稿，保存为原稿。
+3. 点击“生成题目记录”，应用会使用 `DEEPSEEK_API_KEY` 调用 DeepSeek 提取题目、评分、分析并整理回答稿。
+4. 整篇原稿和整篇修正后逐字稿只用于保存查看；可编辑内容集中在每道题的逐字稿片段和回答稿中。
+
+没有配置 `DEEPSEEK_API_KEY` 时，应用会回退到本地基础规则。
+
+## 可选：录音转写
+
+DeepSeek key 不能直接用于语音转文字。如需从录音直接转文字，可以额外配置 OpenAI 转写密钥：
 
 ```bash
-OPENAI_API_KEY=你的密钥 node server.js
+OPENAI_API_KEY=你的OpenAI密钥 DEEPSEEK_API_KEY=你的DeepSeek密钥 node server.js
 ```
 
 ## GitHub 版本管理
